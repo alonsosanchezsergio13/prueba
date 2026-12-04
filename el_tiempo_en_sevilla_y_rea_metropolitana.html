@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>El Tiempo en Sevilla y Área Metropolitana</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+          },
+          animation: {
+            'float': 'float 6s ease-in-out infinite',
+            'spin-slow': 'spin 18s linear infinite',
+            'pulse-soft': 'pulseSoft 3s ease-in-out infinite',
+            'rain-drop': 'rainDrop 1.2s linear infinite',
+          },
+          keyframes: {
+            float: {
+              '0%, 100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-6px)' },
+            },
+            pulseSoft: {
+              '0%, 100%': { opacity: 1, transform: 'scale(1)' },
+              '50%': { opacity: 0.85, transform: 'scale(1.04)' },
+            },
+            rainDrop: {
+              '0%': { transform: 'translateY(-4px)', opacity: 0 },
+              '50%': { opacity: 1 },
+              '100%': { transform: 'translateY(8px)', opacity: 0 },
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Estilos base y scrollbar personalizada */
+    body {
+      font-family: 'Inter', sans-serif;
+      transition: background 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+
+    /* Degradados dinámicos según estado del cielo */
+    .theme-sunny {
+      background: linear-gradient(135deg, #0284c7 0%, #38bdf8 48%, #f59e0b 115%);
+    }
+    .theme-partly-cloudy {
+      background: linear-gradient(135deg, #1d4ed8 0%, #3b82f6 50%, #93c5fd 100%);
+    }
+    .theme-cloudy {
+      background: linear-gradient(135deg, #334155 0%, #475569 55%, #64748b 100%);
+    }
+    .theme-rain {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 52%, #334155 100%);
+    }
+    .theme-night {
+      background: linear-gradient(135deg, #090d16 0%, #172554 55%, #1e1b4b 100%);
+    }
+
+    /* Tarjetas Glassmorphism */
+    .glass-panel {
+      background: rgba(255, 255, 255, 0.13);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14);
+    }
+
+    .glass-card {
+      background: rgba(255, 255, 255, 0.10);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .glass-card:hover {
+      background: rgba(255, 255, 255, 0.20);
+      border-color: rgba(255, 255, 255, 0.36);
+      transform: translateY(-2px);
+    }
+
+    .glass-card-active {
+      background: rgba(255, 255, 255, 0.26) !important;
+      border-color: rgba(255, 255, 255, 0.65) !important;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Barra de desplazamiento fina para el carrusel horario */
+    .hourly-scroll::-webkit-scrollbar {
+      height: 6px;
+    }
+    .hourly-scroll::-webkit-scrollbar-track {
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+    }
+    .hourly-scroll::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.3);
+      border-radius: 999px;
+    }
+    .hourly-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.5);
+    }
+
+    /* Animaciones suaves de aparición */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-enter {
+      animation: fadeSlideUp 0.45s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="theme-sunny text-white antialiased selection:bg-white/30 selection:text-white">
+
+  <!-- Contenedor principal -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- Cabecera superior con título, estado de red y controles -->
+    <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6 sm:mb-8">
+      <div class="flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-2xl glass-panel flex items-center justify-center shrink-0">
+          <!-- Icono Giralda / Sol estilizado -->
+          <svg class="w-6 h-6 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="4" fill="currentColor" fill-opacity="0.25"/>
+            <path stroke-linecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <h1 class="text-xl sm:text-2xl font-bold tracking-tight">MeteoSevilla</h1>
+            <span id="data-source-badge" class="inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-0.5 rounded-full bg-emerald-500/25 border border-emerald-300/40 text-emerald-100">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse"></span>
+              En vivo · Open-Meteo
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-white/80">Sevilla Capital, Área Metropolitana, Aljarafe y Campiña</p>
+        </div>
+      </div>
+
+      <!-- Controles de unidades, actualización y hora -->
+      <div class="flex items-center flex-wrap gap-2.5">
+        <span id="last-updated" class="text-xs text-white/75 mr-1 hidden sm:inline">Actualizado ahora</span>
+
+        <!-- Selector °C / °F -->
+        <div class="glass-panel rounded-xl p-1 flex items-center" role="group" aria-label="Unidad de temperatura">
+          <button id="btn-unit-c" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition">
+            °C
+          </button>
+          <button id="btn-unit-f" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-white/85 hover:text-white transition">
+            °F
+          </button>
+        </div>
+
+        <!-- Botón de recarga -->
+        <button id="btn-refresh" type="button" title="Actualizar datos meteorológicos" class="glass-panel hover:bg-white/25 active:scale-95 px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-2 transition cursor-pointer">
+          <svg id="refresh-icon" class="w-4 h-4 transition-transform duration-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span>Actualizar</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Notificación no intrusiva (Toast) -->
+    <div id="toast-banner" class="hidden mb-5 px-4 py-3 rounded-2xl bg-amber-500/25 border border-amber-300/40 backdrop-blur-md text-xs sm:text-sm text-amber-50 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <svg class="w-5 h-5 text-amber-300 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+        </svg>
+        <span id="toast-message">Mostrando datos meteorológicos estimados de respaldo.</span>
+      </div>
+      <button id="toast-close" type="button" class="text-white/80 hover:text-white text-xs font-semibold px-2 py-1 rounded-lg hover:bg-white/10">Cerrar</button>
+    </div>
+
+    <!-- SECCIÓN PRINCIPAL: Detalle del Municipio Seleccionado -->
+    <main class="space-y-6 sm:space-y-8">
+      <section id="hero-weather" class="glass-panel rounded-3xl p-5 sm:p-8 animate-enter">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+
+          <!-- Columna Izquierda: Nombre, Temperatura Actual e Icono Animado -->
+          <div class="lg:col-span-6 flex flex-col justify-between space-y-5">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap mb-1.5">
+                <span id="hero-zone-badge" class="text-xs font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white/20 text-white">
+                  Capital
+                </span>
+                <span id="hero-coords" class="text-xs text-white/70">37.39° N, 5.98° O</span>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <h2 id="hero-city-name" class="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight">
+                  Sevilla
+                </h2>
+                <button id="btn-back-sevilla" type="button" class="hidden text-xs font-medium px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 transition">
+                  ← Volver a Sevilla
+                </button>
+              </div>
+              <p id="hero-date" class="text-sm text-white/80 mt-1 capitalize">Cargando fecha...</p>
+            </div>
+
+            <div class="flex items-center gap-5 sm:gap-7 py-1">
+              <div id="hero-icon-container" class="w-24 h-24 sm:w-28 sm:h-28 flex items-center justify-center shrink-0">
+                <!-- Icono SVG dinámico -->
+              </div>
+              <div>
+                <div class="flex items-start">
+                  <span id="hero-temp" class="text-6xl sm:text-7xl font-extrabold tracking-tighter leading-none">--°</span>
+                </div>
+                <p id="hero-condition" class="text-lg sm:text-xl font-semibold text-white/95 mt-1.5">--</p>
+                <div class="flex items-center gap-3 text-xs sm:text-sm text-white/85 mt-1">
+                  <span>Sensación: <strong id="hero-feels-like" class="font-semibold">--°</strong></span>
+                  <span>•</span>
+                  <span>Máx: <strong id="hero-temp-max" class="font-semibold">--°</strong></span>
+                  <span>Mín: <strong id="hero-temp-min" class="font-semibold">--°</strong></span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Columna Derecha: Grid de 6 Métricas Meteorológicas -->
+          <div class="lg:col-span-6 grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-3.5">
+            <!-- Humedad -->
+            <div class="glass-card rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between">
+              <div class="flex items-center gap-2 text-white/75 text-xs font-medium">
+                <svg class="w-4 h-4 text-sky-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 2.69l5.66 5.66a8 8 0 11-11.31 0z" />
+                </svg>
+                <span>Humedad</span>
+              </div>
+              <div class="mt-2.5">
+                <p id="metric-humidity" class="text-xl sm:text-2xl font-bold">--%</p>
+                <p id="metric-humidity-desc" class="text-xs text-white/70 mt-0.5">Ambiente normal</p>
+              </div>
+            </div>
+
+            <!-- Viento -->
+            <div class="glass-card rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between">
+              <div class="flex items-center gap-2 text-white/75 text-xs font-medium">
+                <svg class="w-4 h-4 text-teal-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M9.59 4.59A2 2 0 1111 8H2m10.59 11.41A2 2 0 1014 16H2m15.73-8.27A2.5 2.5 0 1119.5 12H2" />
+                </svg>
+                <span>Viento</span>
+              </div>
+              <div class="mt-2.5">
+                <p id="metric-wind" class="text-xl sm:text-2xl font-bold">-- km/h</p>
+                <p id="metric-wind-dir" class="text-xs text-white/70 mt-0.5">Dirección --</p>
+              </div>
+            </div>
+
+            <!-- Índice UV -->
+            <div class="glass-card rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between">
+              <div class="flex items-center gap-2 text-white/75 text-xs font-medium">
+                <svg class="w-4 h-4 text-amber-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="5" />
+                  <path stroke-linecap="round" d="M12 1v2m0 18v2M4.22 4.22l1.42 1.42m12.72 12.72l1.42 1.42M1 12h2m18 0h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42" />
+                </svg>
+                <span>Índice UV</span>
+              </div>
+              <div class="mt-2.5">
+                <p id="metric-uv" class="text-xl sm:text-2xl font-bold">--</p>
+                <p id="metric-uv-desc" class="text-xs text-white/70 mt-0.5">--</p>
+              </div>
+            </div>
+
+            <!-- Probabilidad de Lluvia -->
+            <div class="glass-card rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between">
+              <div class="flex items-center gap-2 text-white/75 text-xs font-medium">
+                <svg class="w-4 h-4 text-blue-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M20 16.2A4.5 4.5 0 0017.5 8h-1.8A7 7 0 104 14.9M16 14v6m-4-4v6m-4-6v6" />
+                </svg>
+                <span>Prob. Lluvia</span>
+              </div>
+              <div class="mt-2.5">
+                <p id="metric-precip-prob" class="text-xl sm:text-2xl font-bold">--%</p>
+                <p id="metric-precip-mm" class="text-xs text-white/70 mt-0.5">0.0 mm hoy</p>
+              </div>
+            </div>
+
+            <!-- Presión Atmosférica -->
+            <div class="glass-card rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between">
+              <div class="flex items-center gap-2 text-white/75 text-xs font-medium">
+                <svg class="w-4 h-4 text-indigo-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="9" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 7v5l3 3" />
+                </svg>
+                <span>Presión</span>
+              </div>
+              <div class="mt-2.5">
+                <p id="metric-pressure" class="text-xl sm:text-2xl font-bold">-- hPa</p>
+                <p id="metric-pressure-desc" class="text-xs text-white/70 mt-0.5">Estable</p>
+              </div>
+            </div>
+
+            <!-- Amanecer / Atardecer -->
+            <div class="glass-card rounded-2xl p-3.5 sm:p-4 flex flex-col justify-between">
+              <div class="flex items-center gap-2 text-white/75 text-xs font-medium">
+                <svg class="w-4 h-4 text-orange-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M17 18a5 5 0 00-10 0M12 2v7m-7.78 2.22l1.42 1.42M1 18h2m18 0h2m-4.64-5.36l1.42-1.42M23 22H1M8 6l4-4 4 4" />
+                </svg>
+                <span>Sol (Orto / Ocaso)</span>
+              </div>
+              <div class="mt-2.5">
+                <p id="metric-sunrise" class="text-base sm:text-lg font-bold">--:--</p>
+                <p class="text-xs text-white/70 mt-0.5">Ocaso: <span id="metric-sunset" class="font-medium text-white/90">--:--</span></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PREVISIÓN POR HORAS (24h) Y PREVISIÓN 7 DÍAS -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- Carrusel Previsión 24 Horas -->
+        <section class="lg:col-span-7 glass-panel rounded-3xl p-5 sm:p-6 flex flex-col justify-between">
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2">
+              <svg class="w-5 h-5 text-white/85" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="10" />
+                <polyline points="12 6 12 12 16 14" />
+              </svg>
+              <h3 class="text-base sm:text-lg font-bold">Previsión próximas 24 horas</h3>
+            </div>
+            <span class="text-xs text-white/70">Desliza →</span>
+          </div>
+
+          <div id="hourly-forecast-list" class="hourly-scroll flex items-stretch gap-3 overflow-x-auto pb-2.5">
+            <!-- Tarjetas horarias generadas dinámicamente -->
+          </div>
+        </section>
+
+        <!-- Previsión Extendida 7 Días -->
+        <section class="lg:col-span-5 glass-panel rounded-3xl p-5 sm:p-6">
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2">
+              <svg class="w-5 h-5 text-white/85" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                <line x1="16" y1="2" x2="16" y2="6" />
+                <line x1="8" y1="2" x2="8" y2="6" />
+                <line x1="3" y1="10" x2="21" y2="10" />
+              </svg>
+              <h3 class="text-base sm:text-lg font-bold">Próximos 7 días</h3>
+            </div>
+            <span class="text-xs text-white/70">Mín / Máx</span>
+          </div>
+
+          <div id="daily-forecast-list" class="space-y-2.5">
+            <!-- Filas de 7 días generadas dinámicamente -->
+          </div>
+        </section>
+
+      </div>
+
+      <!-- PANEL INTERACTIVO: MUNICIPIOS CERCANOS -->
+      <section class="glass-panel rounded-3xl p-5 sm:p-7">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 mb-6">
+          <div>
+            <h3 class="text-xl sm:text-2xl font-bold">Municipios cercanos y Área Metropolitana</h3>
+            <p class="text-xs sm:text-sm text-white/80 mt-0.5">
+              Selecciona cualquier municipio para consultar su previsión detallada por horas y 7 días.
+            </p>
+          </div>
+
+          <!-- Buscador instantáneo -->
+          <div class="relative w-full lg:w-72">
+            <svg class="w-4 h-4 text-white/65 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8" />
+              <line x1="21" y1="21" x2="16.65" y2="16.65" />
+            </svg>
+            <input
+              id="municipality-search"
+              type="text"
+              placeholder="Buscar municipio (ej. Alcalá, Utrera...)"
+              class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-white/15 border border-white/25 text-sm text-white placeholder-white/60 focus:outline-none focus:bg-white/20 focus:border-white/50 transition"
+            />
+          </div>
+        </div>
+
+        <!-- Filtros por Comarca / Zona -->
+        <div id="zone-filters" class="flex items-center gap-2 overflow-x-auto pb-2 mb-5">
+          <button type="button" data-zone="all" class="zone-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-900 shadow-sm shrink-0 transition cursor-pointer">
+            Todos (18)
+          </button>
+          <button type="button" data-zone="aljarafe" class="zone-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white/15 hover:bg-white/25 text-white shrink-0 transition cursor-pointer">
+            Área Metropolitana / Aljarafe
+          </button>
+          <button type="button" data-zone="alcores" class="zone-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white/15 hover:bg-white/25 text-white shrink-0 transition cursor-pointer">
+            Los Alcores / Campiña
+          </button>
+          <button type="button" data-zone="vega" class="zone-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white/15 hover:bg-white/25 text-white shrink-0 transition cursor-pointer">
+            Vega / Bajo Guadalquivir
+          </button>
+        </div>
+
+        <!-- Cuadrícula de Tarjetas de Municipios -->
+        <div id="municipalities-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-3.5">
+          <!-- Tarjetas generadas dinámicamente -->
+        </div>
+
+        <!-- Estado vacío cuando no hay coincidencias en búsqueda -->
+        <div id="empty-search-state" class="hidden text-center py-10">
+          <p class="text-base font-semibold text-white/90">No se encontraron municipios con ese nombre</p>
+          <p class="text-xs text-white/70 mt-1">Prueba con otro término o selecciona "Todos" en los filtros de comarca.</p>
+        </div>
+      </section>
+    </main>
+
+    <!-- Pie de página -->
+    <footer class="mt-8 pt-4 border-t border-white/15 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-white/70">
+      <p>Datos meteorológicos proporcionados por <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer" class="underline hover:text-white">Open-Meteo API</a> (modelo de alta resolución).</p>
+      <p>Sevilla y Provincia · Coordenadas geográficas verificadas</p>
+    </footer>
+  </div>
+
+  <script>
+    /**
+     * Catálogo completo de Sevilla Capital y los 17 municipios cercanos solicitados
+     * con coordenadas reales (latitud, longitud) y clasificación comarcal.
+     */
+    const MUNICIPALITIES = [
+      { id: 'sevilla', name: 'Sevilla', zone: 'capital', zoneLabel: 'Capital', lat: 37.3891, lon: -5.9845 },
+      { id: 'alcala-guadaira', name: 'Alcalá de Guadaíra', zone: 'alcores', zoneLabel: 'Los Alcores / Campiña', lat: 37.3387, lon: -5.8408 },
+      { id: 'dos-hermanas', name: 'Dos Hermanas', zone: 'vega', zoneLabel: 'Vega / Bajo Guadalquivir', lat: 37.2829, lon: -5.9209 },
+      { id: 'mairena-aljarafe', name: 'Mairena del Aljarafe', zone: 'aljarafe', zoneLabel: 'Área Metropolitana / Aljarafe', lat: 37.3444, lon: -6.0650 },
+      { id: 'utrera', name: 'Utrera', zone: 'alcores', zoneLabel: 'Los Alcores / Campiña', lat: 37.1852, lon: -5.7809 },
+      { id: 'la-rinconada', name: 'La Rinconada', zone: 'vega', zoneLabel: 'Vega / Bajo Guadalquivir', lat: 37.4872, lon: -5.9792 },
+      { id: 'coria-del-rio', name: 'Coria del Río', zone: 'vega', zoneLabel: 'Vega / Bajo Guadalquivir', lat: 37.2875, lon: -6.0519 },
+      { id: 'carmona', name: 'Carmona', zone: 'alcores', zoneLabel: 'Los Alcores / Campiña', lat: 37.4713, lon: -5.6461 },
+      { id: 'tomares', name: 'Tomares', zone: 'aljarafe', zoneLabel: 'Área Metropolitana / Aljarafe', lat: 37.3728, lon: -6.0458 },
+      { id: 'bormujos', name: 'Bormujos', zone: 'aljarafe', zoneLabel: 'Área Metropolitana / Aljarafe', lat: 37.3714, lon: -6.0714 },
+      { id: 'camas', name: 'Camas', zone: 'aljarafe', zoneLabel: 'Área Metropolitana / Aljarafe', lat: 37.4020, lon: -6.0331 },
+      { id: 'san-juan-aznalfarache', name: 'San Juan de Aznalfarache', zone: 'aljarafe', zoneLabel: 'Área Metropolitana / Aljarafe', lat: 37.3592, lon: -6.0281 },
+      { id: 'castilleja-cuesta', name: 'Castilleja de la Cuesta', zone: 'aljarafe', zoneLabel: 'Área Metropolitana / Aljarafe', lat: 37.3861, lon: -6.0514 },
+      { id: 'mairena-alcor', name: 'Mairena del Alcor', zone: 'alcores', zoneLabel: 'Los Alcores / Campiña', lat: 37.3731, lon: -5.7475 },
+      { id: 'viso-del-alcor', name: 'El Viso del Alcor', zone: 'alcores', zoneLabel: 'Los Alcores / Campiña', lat: 37.3886, lon: -5.7186 },
+      { id: 'los-palacios', name: 'Los Palacios y Villafranca', zone: 'vega', zoneLabel: 'Vega / Bajo Guadalquivir', lat: 37.1603, lon: -5.9242 },
+      { id: 'espartinas', name: 'Espartinas', zone: 'aljarafe', zoneLabel: 'Área Metropolitana / Aljarafe', lat: 37.3814, lon: -6.1261 },
+      { id: 'gines', name: 'Gines', zone: 'aljarafe', zoneLabel: 'Área Metropolitana / Aljarafe', lat: 37.3875, lon: -6.0781 }
+    ];
+
+    /**
+     * Estado global de la aplicación
+     */
+    const state = {
+      selectedId: 'sevilla',
+      unit: 'C', // 'C' o 'F'
+      activeZone: 'all',
+      searchQuery: '',
+      weatherMap: {}, // Cache por ID de municipio
+      isFallback: false,
+      lastUpdated: null
+    };
+
+    /**
+     * Traducción de códigos meteorológicos WMO de Open-Meteo a español + categoría visual
+     */
+    function decodeWmoCode(code, isDay = 1) {
+      const mapping = {
+        0: { label: 'Cielo despejado', type: isDay ? 'sunny' : 'night' },
+        1: { label: 'Mayormente despejado', type: isDay ? 'sunny' : 'night' },
+        2: { label: 'Parcialmente nublado', type: isDay ? 'partly-cloudy' : 'night' },
+        3: { label: 'Nublado', type: 'cloudy' },
+        45: { label: 'Niebla', type: 'cloudy' },
+        48: { label: 'Niebla escarchada', type: 'cloudy' },
+        51: { label: 'Llovizna débil', type: 'rain' },
+        53: { label: 'Llovizna moderada', type: 'rain' },
+        55: { label: 'Llovizna densa', type: 'rain' },
+        56: { label: 'Llovizna engelante', type: 'rain' },
+        57: { label: 'Llovizna engelante densa', type: 'rain' },
+        61: { label: 'Lluvia débil', type: 'rain' },
+        63: { label: 'Lluvia moderada', type: 'rain' },
+        65: { label: 'Lluvia intensa', type: 'rain' },
+        66: { label: 'Lluvia helada ligera', type: 'rain' },
+        67: { label: 'Lluvia helada fuerte', type: 'rain' },
+        71: { label: 'Nieve débil', type: 'cloudy' },
+        73: { label: 'Nieve moderada', type: 'cloudy' },
+        75: { label: 'Nieve intensa', type: 'cloudy' },
+        77: { label: 'Granizo fino', type: 'rain' },
+        80: { label: 'Chubascos débiles', type: 'rain' },
+        81: { label: 'Chubascos moderados', type: 'rain' },
+        82: { label: 'Chubascos fuertes', type: 'rain' },
+        85: { label: 'Chubascos de nieve', type: 'cloudy' },
+        86: { label: 'Chubascos fuertes de nieve', type: 'cloudy' },
+        95: { label: 'Tormenta eléctrica', type: 'storm' },
+        96: { label: 'Tormenta con granizo', type: 'storm' },
+        99: { label: 'Tormenta fuerte con granizo', type: 'storm' }
+      };
+      return mapping[code] || { label: 'Variable', type: isDay ? 'partly-cloudy' : 'night' };
+    }
+
+    /**
+     * Generador de iconos SVG animados según estado del cielo
+     */
+    function getWeatherSvg(code, isDay = 1, sizeClass = 'w-12 h-12') {
+      const { type } = decodeWmoCode(code, isDay);
+
+      if (type === 'sunny') {
+        return `
+          <svg class="${sizeClass} animate-float" viewBox="0 0 64 64" fill="none">
+            <defs>
+              <radialGradient id="sunGrad" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#FEF08A"/>
+                <stop offset="70%" stop-color="#FACC15"/>
+                <stop offset="100%" stop-color="#F59E0B"/>
+              </radialGradient>
+            </defs>
+            <g class="origin-center animate-spin-slow">
+              <line x1="32" y1="5" x2="32" y2="12" stroke="#FDE047" stroke-width="3.5" stroke-linecap="round"/>
+              <line x1="32" y1="52" x2="32" y2="59" stroke="#FDE047" stroke-width="3.5" stroke-linecap="round"/>
+              <line x1="5" y1="32" x2="12" y2="32" stroke="#FDE047" stroke-width="3.5" stroke-linecap="round"/>
+              <line x1="52" y1="32" x2="59" y2="32" stroke="#FDE047" stroke-width="3.5" stroke-linecap="round"/>
+              <line x1="12.9" y1="12.9" x2="17.8" y2="17.8" stroke="#FDE047" stroke-width="3.5" stroke-linecap="round"/>
+              <line x1="46.2" y1="46.2" x2="51.1" y2="51.1" stroke="#FDE047" stroke-width="3.5" stroke-linecap="round"/>
+              <line x1="51.1" y1="12.9" x2="46.2" y2="17.8" stroke="#FDE047" stroke-width="3.5" stroke-linecap="round"/>
+              <line x1="17.8" y1="46.2" x2="12.9" y2="51.1" stroke="#FDE047" stroke-width="3.5" stroke-linecap="round"/>
+            </g>
+            <circle cx="32" cy="32" r="14" fill="url(#sunGrad)"/>
+          </svg>
+        `;
+      }
+
+      if (type === 'night') {
+        return `
+          <svg class="${sizeClass} animate-float" viewBox="0 0 64 64" fill="none">
+            <path d="M44 41.5A17.5 17.5 0 0122.5 20c0-3.3.9-6.4 2.5-9A18.5 18.5 0 1053 39c-2.6 1.6-5.7 2.5-9 2.5z" fill="#FEF08A" stroke="#FDE047" stroke-width="2" stroke-linejoin="round"/>
+            <circle cx="46" cy="16" r="1.8" fill="#FEF9C3" class="animate-pulse"/>
+            <circle cx="52" cy="24" r="1.3" fill="#FEF9C3" class="animate-pulse"/>
+          </svg>
+        `;
+      }
+
+      if (type === 'partly-cloudy') {
+        return `
+          <svg class="${sizeClass} animate-float" viewBox="0 0 64 64" fill="none">
+            <circle cx="24" cy="24" r="11" fill="#FACC15"/>
+            <path d="M24 8v3M24 37v3M8 24h3M37 24h3M12.7 12.7l2.1 2.1M33.2 33.2l2.1 2.1M35.3 12.7l-2.1 2.1" stroke="#FDE047" stroke-width="2.5" stroke-linecap="round"/>
+            <path d="M21 48h25a10 10 0 001.5-19.88A13.5 13.5 0 0021.3 25.5 11 11 0 0021 48z" fill="#FFFFFF" fill-opacity="0.95"/>
+          </svg>
+        `;
+      }
+
+      if (type === 'cloudy') {
+        return `
+          <svg class="${sizeClass} animate-float" viewBox="0 0 64 64" fill="none">
+            <path d="M18 44h28a11 11 0 001.6-21.88A14.5 14.5 0 0019.4 19.3 12 12 0 0018 44z" fill="#E2E8F0" fill-opacity="0.95"/>
+            <path d="M14 49h24a8.5 8.5 0 001.2-16.9A11 11 0 0017.8 30 9.5 9.5 0 0014 49z" fill="#CBD5E1"/>
+          </svg>
+        `;
+      }
+
+      if (type === 'storm') {
+        return `
+          <svg class="${sizeClass} animate-float" viewBox="0 0 64 64" fill="none">
+            <path d="M17 40h29a10.5 10.5 0 001.5-20.88A14 14 0 0020 16.5 11.5 11.5 0 0017 40z" fill="#94A3B8"/>
+            <polygon points="33,38 25,50 31,50 28,60 40,46 33,46" fill="#FACC15" class="animate-pulse"/>
+          </svg>
+        `;
+      }
+
+      // Lluvia (rain)
+      return `
+        <svg class="${sizeClass} animate-float" viewBox="0 0 64 64" fill="none">
+          <path d="M17 41h29a10.5 10.5 0 001.5-20.88A14 14 0 0020 17.5 11.5 11.5 0 0017 41z" fill="#E2E8F0"/>
+          <line x1="23" y1="45" x2="20" y2="54" stroke="#7DD3FC" stroke-width="3" stroke-linecap="round" class="animate-rain-drop"/>
+          <line x1="32" y1="45" x2="29" y2="54" stroke="#7DD3FC" stroke-width="3" stroke-linecap="round" class="animate-rain-drop" style="animation-delay:0.3s"/>
+          <line x1="41" y1="45" x2="38" y2="54" stroke="#7DD3FC" stroke-width="3" stroke-linecap="round" class="animate-rain-drop" style="animation-delay:0.6s"/>
+        </svg>
+      `;
+    }
+
+    /**
+     * Conversión y formateo de temperaturas
+     */
+    function formatTemp(celsius) {
+      if (celsius === null || celsius === undefined || Number.isNaN(celsius)) return '--°';
+      const val = state.unit === 'F' ? (celsius * 9) / 5 + 32 : celsius;
+      return `${Math.round(val)}°`;
+    }
+
+    function rawTemp(celsius) {
+      return state.unit === 'F' ? (celsius * 9) / 5 + 32 : celsius;
+    }
+
+    /**
+     * Conversión de grados de viento a punto cardinal en español
+     */
+    function getWindDirectionLabel(deg) {
+      const dirs = ['Norte', 'Noreste', 'Este', 'Sureste', 'Sur', 'Suroeste', 'Oeste', 'Noroeste'];
+      const idx = Math.round(((deg % 360) / 45)) % 8;
+      return dirs[idx];
+    }
+
+    function getUvDescription(uv) {
+      if (uv <= 2) return 'Riesgo bajo';
+      if (uv <= 5) return 'Moderado';
+      if (uv <= 7) return 'Alto · Usa protección';
+      if (uv <= 10) return 'Muy alto';
+      return 'Extremo';
+    }
+
+    function getHumidityDescription(h) {
+      if (h < 35) return 'Ambiente seco';
+      if (h <= 65) return 'Confortable';
+      if (h <= 80) return 'Húmedo';
+      return 'Muy húmedo';
+    }
+
+    /**
+     * Generador de datos meteorológicos realistas de respaldo (fallback) para Sevilla
+     * en caso de que la red esté desconectada o la API no responda.
+     */
+    function generateFallbackData(muni, index) {
+      const now = new Date();
+      const month = now.getMonth(); // 0-11
+      const hour = now.getHours();
+      const isDay = hour >= 8 && hour <= 19 ? 1 : 0;
+
+      // Temperaturas estacionales coherentes con Sevilla
+      const seasonalBase = [13, 15, 18, 21, 25, 31, 35, 35, 30, 24, 17, 14][month];
+      const diurnalOffset = Math.sin(((hour - 9) / 24) * Math.PI * 2) * 4.5;
+      const microOffset = ((index % 5) - 2) * 0.4;
+
+      const currentTemp = Number((seasonalBase + diurnalOffset + microOffset).toFixed(1));
+      const maxTemp = Number((seasonalBase + 5.2 + microOffset).toFixed(1));
+      const minTemp = Number((seasonalBase - 5.4 + microOffset).toFixed(1));
+      const code = isDay ? (index % 4 === 0 ? 1 : 0) : 0;
+
+      const hourlyTimes = [];
+      const hourlyTemps = [];
+      const hourlyCodes = [];
+      const hourlyProbs = [];
+      const hourlyIsDay = [];
+
+      for (let i = 0; i < 48; i++) {
+        const d = new Date(now.getTime() + i * 3600 * 1000);
+        const h = d.getHours();
+        hourlyTimes.push(d.toISOString().slice(0, 16));
+        hourlyTemps.push(Number((seasonalBase + Math.sin(((h - 9) / 24) * Math.PI * 2) * 4.8 + microOffset).toFixed(1)));
+        hourlyCodes.push(h >= 8 && h <= 19 ? (i % 5 === 0 ? 2 : 0) : 0);
+        hourlyProbs.push(i % 7 === 0 ? 15 : 5);
+        hourlyIsDay.push(h >= 8 && h <= 19 ? 1 : 0);
+      }
+
+      const dailyTimes = [];
+      const dailyCodes = [];
+      const dailyMax = [];
+      const dailyMin = [];
+      const dailyProb = [];
+      const dailyPrecip = [];
+      const dailyUv = [];
+      const dailySunrise = [];
+      const dailySunset = [];
+
+      for (let dIdx = 0; dIdx < 7; dIdx++) {
+        const dayDate = new Date(now.getTime() + dIdx * 86400 * 1000);
+        const isoDate = dayDate.toISOString().slice(0, 10);
+        dailyTimes.push(isoDate);
+        dailyCodes.push(dIdx === 3 ? 2 : dIdx === 5 ? 61 : 0);
+        dailyMax.push(Number((maxTemp + Math.sin(dIdx) * 1.8).toFixed(1)));
+        dailyMin.push(Number((minTemp + Math.cos(dIdx) * 1.4).toFixed(1)));
+        dailyProb.push(dIdx === 5 ? 45 : dIdx === 3 ? 20 : 5);
+        dailyPrecip.push(dIdx === 5 ? 2.4 : 0.0);
+        dailyUv.push(month >= 4 && month <= 8 ? 8 : 3);
+        dailySunrise.push(`${isoDate}T08:18`);
+        dailySunset.push(`${isoDate}T18:12`);
+      }
+
+      return {
+        current: {
+          temperature_2m: currentTemp,
+          apparent_temperature: Number((currentTemp - 0.6).toFixed(1)),
+          relative_humidity_2m: 58 + (index % 12),
+          precipitation: 0,
+          weather_code: code,
+          surface_pressure: 1018 + (index % 4),
+          wind_speed_10m: 11 + (index % 8),
+          wind_direction_10m: 225,
+          is_day: isDay
+        },
+        hourly: {
+          time: hourlyTimes,
+          temperature_2m: hourlyTemps,
+          weather_code: hourlyCodes,
+          precipitation_probability: hourlyProbs,
+          is_day: hourlyIsDay
+        },
+        daily: {
+          time: dailyTimes,
+          weather_code: dailyCodes,
+          temperature_2m_max: dailyMax,
+          temperature_2m_min: dailyMin,
+          precipitation_probability_max: dailyProb,
+          precipitation_sum: dailyPrecip,
+          uv_index_max: dailyUv,
+          sunrise: dailySunrise,
+          sunset: dailySunset
+        }
+      };
+    }
+
+    /**
+     * Consulta en lote a Open-Meteo usando arrays de latitudes y longitudes
+     * para obtener en una sola petición rápida los datos reales de los 18 municipios.
+     */
+    async function fetchAllWeatherData() {
+      const refreshIcon = document.getElementById('refresh-icon');
+      refreshIcon.classList.add('animate-spin');
+
+      const lats = MUNICIPALITIES.map((m) => m.lat).join(',');
+      const lons = MUNICIPALITIES.map((m) => m.lon).join(',');
+
+      const url = `https://api.open-meteo.com/v1/forecast?latitude=${lats}&longitude=${lons}` +
+        `&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,surface_pressure,wind_speed_10m,wind_direction_10m` +
+        `&hourly=temperature_2m,precipitation_probability,weather_code,is_day` +
+        `&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max,precipitation_sum,precipitation_probability_max` +
+        `&timezone=Europe%2FMadrid&forecast_days=7`;
+
+      try {
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 9000);
+
+        const response = await fetch(url, { signal: controller.signal });
+        clearTimeout(timeoutId);
+
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+
+        const data = await response.json();
+        const resultsArray = Array.isArray(data) ? data : [data];
+
+        MUNICIPALITIES.forEach((muni, idx) => {
+          state.weatherMap[muni.id] = resultsArray[idx] || generateFallbackData(muni, idx);
+        });
+
+        state.isFallback = false;
+        state.lastUpdated = new Date();
+        updateStatusBadge(false);
+        hideToast();
+      } catch (error) {
+        console.warn('No se pudo conectar con Open-Meteo, activando respaldo inteligente:', error);
+        MUNICIPALITIES.forEach((muni, idx) => {
+          state.weatherMap[muni.id] = generateFallbackData(muni, idx);
+        });
+        state.isFallback = true;
+        state.lastUpdated = new Date();
+        updateStatusBadge(true);
+        showToast('Sin conexión con el servidor meteorológico. Mostrando previsión estimada de respaldo para Sevilla.');
+      } finally {
+        refreshIcon.classList.remove('animate-spin');
+        renderAll();
+      }
+    }
+
+    /**
+     * Actualiza el indicador de conexión y la hora de actualización
+     */
+    function updateStatusBadge(isFallback) {
+      const badge = document.getElementById('data-source-badge');
+      const timeLabel = document.getElementById('last-updated');
+
+      if (state.lastUpdated) {
+        const hh = String(state.lastUpdated.getHours()).padStart(2, '0');
+        const mm = String(state.lastUpdated.getMinutes()).padStart(2, '0');
+        timeLabel.textContent = `Actualizado a las ${hh}:${mm}`;
+      }
+
+      if (isFallback) {
+        badge.className = 'inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-0.5 rounded-full bg-amber-500/30 border border-amber-300/40 text-amber-100';
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-amber-300"></span> Modo Respaldo`;
+      } else {
+        badge.className = 'inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-0.5 rounded-full bg-emerald-500/25 border border-emerald-300/40 text-emerald-100';
+        badge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-pulse"></span> En vivo · Open-Meteo`;
+      }
+    }
+
+    function showToast(msg) {
+      const banner = document.getElementById('toast-banner');
+      document.getElementById('toast-message').textContent = msg;
+      banner.classList.remove('hidden');
+    }
+
+    function hideToast() {
+      document.getElementById('toast-banner').classList.add('hidden');
+    }
+
+    /**
+     * Cambia el degradado de fondo del body según el tiempo del municipio seleccionado
+     */
+    function applyDynamicTheme(code, isDay) {
+      const { type } = decodeWmoCode(code, isDay);
+      const body = document.body;
+      body.classList.remove('theme-sunny', 'theme-partly-cloudy', 'theme-cloudy', 'theme-rain', 'theme-night');
+
+      if (type === 'night') {
+        body.classList.add('theme-night');
+      } else if (type === 'sunny') {
+        body.classList.add('theme-sunny');
+      } else if (type === 'partly-cloudy') {
+        body.classList.add('theme-partly-cloudy');
+      } else if (type === 'rain' || type === 'storm') {
+        body.classList.add('theme-rain');
+      } else {
+        body.classList.add('theme-cloudy');
+      }
+    }
+
+    /**
+     * Renderiza la tarjeta principal (Hero) para el municipio seleccionado
+     */
+    function renderHero() {
+      const muni = MUNICIPALITIES.find((m) => m.id === state.selectedId) || MUNICIPALITIES[0];
+      const weather = state.weatherMap[muni.id];
+      if (!weather) return;
+
+      const cur = weather.current;
+      const daily = weather.daily;
+      const decoded = decodeWmoCode(cur.weather_code, cur.is_day);
+
+      applyDynamicTheme(cur.weather_code, cur.is_day);
+
+      // Cabecera del municipio
+      document.getElementById('hero-zone-badge').textContent = muni.zoneLabel;
+      document.getElementById('hero-coords').textContent = `${muni.lat.toFixed(2)}° N, ${Math.abs(muni.lon).toFixed(2)}° O`;
+      document.getElementById('hero-city-name').textContent = muni.name;
+
+      // Botón volver a Sevilla si hay otro municipio seleccionado
+      const backBtn = document.getElementById('btn-back-sevilla');
+      if (muni.id !== 'sevilla') {
+        backBtn.classList.remove('hidden');
+      } else {
+        backBtn.classList.add('hidden');
+      }
+
+      // Fecha actual formateada en español
+      const now = new Date();
+      const dateStr = now.toLocaleDateString('es-ES', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric'
+      });
+      document.getElementById('hero-date').textContent = dateStr;
+
+      // Icono y temperaturas principales
+      document.getElementById('hero-icon-container').innerHTML = getWeatherSvg(cur.weather_code, cur.is_day, 'w-24 h-24 sm:w-28 sm:h-28');
+      document.getElementById('hero-temp').textContent = formatTemp(cur.temperature_2m);
+      document.getElementById('hero-condition').textContent = decoded.label;
+      document.getElementById('hero-feels-like').textContent = formatTemp(cur.apparent_temperature);
+      document.getElementById('hero-temp-max').textContent = formatTemp(daily.temperature_2m_max[0]);
+      document.getElementById('hero-temp-min').textContent = formatTemp(daily.temperature_2m_min[0]);
+
+      // 6 Métricas detalladas
+      document.getElementById('metric-humidity').textContent = `${Math.round(cur.relative_humidity_2m)}%`;
+      document.getElementById('metric-humidity-desc').textContent = getHumidityDescription(cur.relative_humidity_2m);
+
+      document.getElementById('metric-wind').textContent = `${Math.round(cur.wind_speed_10m)} km/h`;
+      document.getElementById('metric-wind-dir').textContent = `Del ${getWindDirectionLabel(cur.wind_direction_10m)}`;
+
+      const uvToday = daily.uv_index_max ? daily.uv_index_max[0] : 0;
+      document.getElementById('metric-uv').textContent = uvToday.toFixed(1);
+      document.getElementById('metric-uv-desc').textContent = getUvDescription(uvToday);
+
+      const probToday = daily.precipitation_probability_max ? daily.precipitation_probability_max[0] : 0;
+      const sumToday = daily.precipitation_sum ? daily.precipitation_sum[0] : 0;
+      document.getElementById('metric-precip-prob').textContent = `${probToday}%`;
+      document.getElementById('metric-precip-mm').textContent = `${sumToday.toFixed(1)} mm hoy`;
+
+      const pressure = Math.round(cur.surface_pressure || 1016);
+      document.getElementById('metric-pressure').textContent = `${pressure} hPa`;
+      document.getElementById('metric-pressure-desc').textContent = pressure >= 1015 ? 'Anticiclónico' : 'Baja presión';
+
+      // Orto y Ocaso
+      const sunriseRaw = daily.sunrise && daily.sunrise[0] ? daily.sunrise[0].split('T')[1] : '08:15';
+      const sunsetRaw = daily.sunset && daily.sunset[0] ? daily.sunset[0].split('T')[1] : '18:10';
+      document.getElementById('metric-sunrise').textContent = sunriseRaw;
+      document.getElementById('metric-sunset').textContent = sunsetRaw;
+    }
+
+    /**
+     * Renderiza el carrusel horizontal con las próximas 24 horas
+     */
+    function renderHourly() {
+      const weather = state.weatherMap[state.selectedId];
+      if (!weather || !weather.hourly) return;
+
+      const container = document.getElementById('hourly-forecast-list');
+      const now = new Date();
+      const currentHourIso = now.toISOString().slice(0, 13);
+
+      // Encontrar el índice de la hora actual en el array hourly.time
+      let startIdx = weather.hourly.time.findIndex((t) => t.startsWith(currentHourIso));
+      if (startIdx === -1) startIdx = 0;
+
+      const sliceEnd = Math.min(startIdx + 24, weather.hourly.time.length);
+      let html = '';
+
+      for (let i = startIdx; i < sliceEnd; i++) {
+        const timeStr = weather.hourly.time[i];
+        const hourLabel = i === startIdx ? 'Ahora' : timeStr.split('T')[1];
+        const temp = weather.hourly.temperature_2m[i];
+        const code = weather.hourly.weather_code[i];
+        const prob = weather.hourly.precipitation_probability ? weather.hourly.precipitation_probability[i] : 0;
+        const isDay = weather.hourly.is_day ? weather.hourly.is_day[i] : 1;
+
+        html += `
+          <div class="glass-card ${i === startIdx ? 'bg-white/20 border-white/40' : ''} rounded-2xl p-3 min-w-[78px] flex flex-col items-center justify-between text-center shrink-0">
+            <span class="text-xs font-semibold ${i === startIdx ? 'text-amber-200' : 'text-white/80'}">${hourLabel}</span>
+            <div class="my-2">
+              ${getWeatherSvg(code, isDay, 'w-9 h-9')}
+            </div>
+            <div class="space-y-0.5">
+              <p class="text-sm font-bold">${formatTemp(temp)}</p>
+              ${prob > 10 ? `<p class="text-[11px] font-medium text-sky-200">💧 ${prob}%</p>` : `<p class="text-[11px] text-white/40">—</p>`}
+            </div>
+          </div>
+        `;
+      }
+
+      container.innerHTML = html;
+    }
+
+    /**
+     * Renderiza la previsión extendida de 7 días con barras visuales de rango térmico
+     */
+    function renderDaily() {
+      const weather = state.weatherMap[state.selectedId];
+      if (!weather || !weather.daily) return;
+
+      const daily = weather.daily;
+      const container = document.getElementById('daily-forecast-list');
+
+      // Calcular el rango global de la semana para escalar las barras de temperatura
+      const allMins = daily.temperature_2m_min.map((t) => rawTemp(t));
+      const allMaxs = daily.temperature_2m_max.map((t) => rawTemp(t));
+      const weekMin = Math.min(...allMins);
+      const weekMax = Math.max(...allMaxs);
+      const totalSpan = Math.max(weekMax - weekMin, 1);
+
+      let html = '';
+
+      for (let i = 0; i < daily.time.length; i++) {
+        const dateObj = new Date(daily.time[i] + 'T12:00:00');
+        let dayName = dateObj.toLocaleDateString('es-ES', { weekday: 'short' });
+        dayName = dayName.charAt(0).toUpperCase() + dayName.slice(1).replace('.', '');
+        if (i === 0) dayName = 'Hoy';
+        if (i === 1) dayName = 'Mañana';
+
+        const code = daily.weather_code[i];
+        const minC = daily.temperature_2m_min[i];
+        const maxC = daily.temperature_2m_max[i];
+        const prob = daily.precipitation_probability_max ? daily.precipitation_probability_max[i] : 0;
+
+        const minVal = rawTemp(minC);
+        const maxVal = rawTemp(maxC);
+
+        const leftPercent = ((minVal - weekMin) / totalSpan) * 100;
+        const widthPercent = Math.max(((maxVal - minVal) / totalSpan) * 100, 12);
+
+        html += `
+          <div class="flex items-center justify-between gap-2.5 py-1.5 px-2.5 rounded-xl hover:bg-white/10 transition">
+            <div class="w-16 shrink-0">
+              <p class="text-xs sm:text-sm font-semibold">${dayName}</p>
+            </div>
+
+            <div class="flex items-center gap-1.5 w-16 shrink-0">
+              ${getWeatherSvg(code, 1, 'w-7 h-7')}
+              ${prob >= 15 ? `<span class="text-[11px] font-semibold text-sky-200">${prob}%</span>` : ''}
+            </div>
+
+            <div class="flex items-center gap-2 flex-1 max-w-[170px]">
+              <span class="text-xs text-white/75 w-7 text-right font-medium">${formatTemp(minC)}</span>
+              <div class="flex-1 h-1.5 bg-white/15 rounded-full overflow-hidden relative">
+                <div
+                  class="h-full rounded-full bg-gradient-to-r from-sky-300 via-amber-300 to-orange-400"
+                  style="margin-left: ${leftPercent.toFixed(1)}%; width: ${widthPercent.toFixed(1)}%;"
+                ></div>
+              </div>
+              <span class="text-xs font-bold w-7 text-left">${formatTemp(maxC)}</span>
+            </div>
+          </div>
+        `;
+      }
+
+      container.innerHTML = html;
+    }
+
+    /**
+     * Renderiza la cuadrícula interactiva de municipios cercanos con filtro y búsqueda
+     */
+    function renderMunicipalitiesGrid() {
+      const grid = document.getElementById('municipalities-grid');
+      const emptyState = document.getElementById('empty-search-state');
+      const query = state.searchQuery.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+
+      const filtered = MUNICIPALITIES.filter((muni) => {
+        const matchesZone = state.activeZone === 'all' || muni.zone === state.activeZone;
+        const normalizedName = muni.name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+        const matchesSearch = !query || normalizedName.includes(query);
+        return matchesZone && matchesSearch;
+      });
+
+      if (filtered.length === 0) {
+        grid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+
+      grid.innerHTML = filtered.map((muni) => {
+        const w = state.weatherMap[muni.id];
+        if (!w) return '';
+
+        const cur = w.current;
+        const daily = w.daily;
+        const isSelected = muni.id === state.selectedId;
+        const decoded = decodeWmoCode(cur.weather_code, cur.is_day);
+
+        return `
+          <button
+            type="button"
+            data-muni-id="${muni.id}"
+            class="muni-card glass-card ${isSelected ? 'glass-card-active' : ''} rounded-2xl p-4 text-left flex flex-col justify-between cursor-pointer group focus:outline-none focus:ring-2 focus:ring-white/60"
+          >
+            <div class="flex items-start justify-between gap-2 w-full">
+              <div class="min-w-0">
+                <p class="text-sm font-bold truncate group-hover:text-amber-200 transition">${muni.name}</p>
+                <p class="text-[11px] text-white/70 truncate mt-0.5">${decoded.label}</p>
+              </div>
+              <div class="shrink-0 -mt-1 -mr-1">
+                ${getWeatherSvg(cur.weather_code, cur.is_day, 'w-10 h-10')}
+              </div>
+            </div>
+
+            <div class="mt-4 pt-2.5 border-t border-white/15 flex items-end justify-between w-full">
+              <span class="text-2xl font-extrabold tracking-tight leading-none">
+                ${formatTemp(cur.temperature_2m)}
+              </span>
+              <div class="text-right text-[11px] text-white/80 leading-tight">
+                <p>Mín ${formatTemp(daily.temperature_2m_min[0])} · Máx ${formatTemp(daily.temperature_2m_max[0])}</p>
+                <p class="text-white/65 mt-0.5">💨 ${Math.round(cur.wind_speed_10m)} km/h</p>
+              </div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      // Vincular eventos clic a cada tarjeta de municipio
+      document.querySelectorAll('.muni-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          const id = card.getAttribute('data-muni-id');
+          if (id && id !== state.selectedId) {
+            state.selectedId = id;
+            renderAll();
+            // Desplazamiento suave hacia arriba en pantallas móviles para ver el detalle
+            if (window.innerWidth < 1024) {
+              document.getElementById('hero-weather').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+          }
+        });
+      });
+    }
+
+    /**
+     * Renderizado completo de la interfaz
+     */
+    function renderAll() {
+      renderHero();
+      renderHourly();
+      renderDaily();
+      renderMunicipalitiesGrid();
+    }
+
+    /**
+     * Inicialización de eventos de usuario
+     */
+    function initEvents() {
+      // Selector °C / °F
+      const btnC = document.getElementById('btn-unit-c');
+      const btnF = document.getElementById('btn-unit-f');
+
+      btnC.addEventListener('click', () => {
+        if (state.unit === 'C') return;
+        state.unit = 'C';
+        btnC.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition';
+        btnF.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-white/85 hover:text-white transition';
+        renderAll();
+      });
+
+      btnF.addEventListener('click', () => {
+        if (state.unit === 'F') return;
+        state.unit = 'F';
+        btnF.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition';
+        btnC.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-white/85 hover:text-white transition';
+        renderAll();
+      });
+
+      // Botón actualizar datos
+      document.getElementById('btn-refresh').addEventListener('click', () => {
+        fetchAllWeatherData();
+      });
+
+      // Botón volver a Sevilla capital
+      document.getElementById('btn-back-sevilla').addEventListener('click', () => {
+        state.selectedId = 'sevilla';
+        renderAll();
+      });
+
+      // Cerrar toast
+      document.getElementById('toast-close').addEventListener('click', hideToast);
+
+      // Buscador instantáneo de municipios
+      document.getElementById('municipality-search').addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        renderMunicipalitiesGrid();
+      });
+
+      // Filtros por comarca/zona
+      document.querySelectorAll('.zone-pill').forEach((pill) => {
+        pill.addEventListener('click', () => {
+          state.activeZone = pill.getAttribute('data-zone');
+
+          document.querySelectorAll('.zone-pill').forEach((p) => {
+            p.className = 'zone-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white/15 hover:bg-white/25 text-white shrink-0 transition cursor-pointer';
+          });
+          pill.className = 'zone-pill px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-white text-slate-900 shadow-sm shrink-0 transition cursor-pointer';
+
+          renderMunicipalitiesGrid();
+        });
+      });
+    }
+
+    // Arranque de la aplicación al cargar el DOM
+    window.addEventListener('DOMContentLoaded', () => {
+      initEvents();
+      fetchAllWeatherData();
+    });
+  </script>
+</body>
+</html>
