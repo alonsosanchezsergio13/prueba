@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DISCIPLINA+ | Gestión de Partes - IES María Zambrano</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="script.js"></script>
+</head>
+<body>
+  <!-- Barra superior de demostración para GitHub Pages -->
+  <div class="demo-banner">
+    <span><strong>DISCIPLINA+</strong> · Demo interactiva IES María Zambrano (Mairena del Aljarafe)</span>
+    <div class="demo-actions">
+      <button type="button" class="btn-demo" onclick="demoLogin('profesor')">Entrar como Profesor/a</button>
+      <button type="button" class="btn-demo btn-demo-gold" onclick="demoLogin('jefatura')">Entrar como Jefatura</button>
+      <button type="button" class="btn-demo btn-demo-ghost" onclick="resetDemoData()">Reiniciar datos</button>
+    </div>
+  </div>
+
+  <!-- VISTA 1: INICIO (Boceto 1) -->
+  <section id="view-home" class="view active">
+    <header class="top-bar">
+      <div class="brand-badge" onclick="navigate('home')">
+        <svg class="brand-icon" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <path d="M32 10L8 21L32 32L56 21L32 10Z" fill="#0F172A"/>
+          <path d="M18 26.5V35C18 39.5 24.3 43 32 43C39.7 43 46 39.5 46 35V26.5L32 33L18 26.5Z" fill="#1E293B"/>
+          <path d="M52 23V36" stroke="#D97706" stroke-width="3" stroke-linecap="round"/>
+          <path d="M12 38C18 38 26 40 32 45C38 40 46 38 52 38V53C46 53 38 55 32 59C26 55 18 53 12 53V38Z" stroke="#1D4ED8" stroke-width="3.5" fill="#EFF6FF"/>
+          <path d="M25 46L30 51L44 36" stroke="#D97706" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="brand-name">DISCIPLINA<span class="plus">+</span></span>
+      </div>
+    </header>
+
+    <main class="center-container">
+      <div class="card card-home">
+        <h1 class="main-title">DISCIPLINA<span class="plus">+</span></h1>
+        <h2 class="sub-title-underlined">BIENVENIDO A "DISCIPLINA+"</h2>
+        <p class="lead-text">
+          En esta aplicación podrás gestionar todos los partes disciplinarios del alumnado,
+          las notificaciones a las familias y el seguimiento de convivencia del centro.
+        </p>
+
+        <div class="inner-ies-box">
+          <div class="ies-header-row">
+            <div class="ies-crest">
+              <span>IES</span>
+              <small>MZ</small>
+            </div>
+            <div class="ies-info">
+              <strong>IES María Zambrano</strong>
+              <span>Mairena del Aljarafe · Sevilla</span>
+            </div>
+          </div>
+
+          <div class="home-buttons">
+            <button type="button" class="btn btn-primary btn-lg" onclick="navigate('login')">
+              INICIAR SESIÓN
+            </button>
+            <button type="button" class="btn btn-outline btn-lg" onclick="navigate('register')">
+              REGISTRARSE
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <!-- VISTA 2: INICIAR SESIÓN (Boceto 3) -->
+  <section id="view-login" class="view">
+    <div class="three-col-layout">
+      <aside class="side-col left-col">
+        <div class="brand-badge" onclick="navigate('home')">
+          <svg class="brand-icon" viewBox="0 0 64 64" fill="none">
+            <path d="M32 10L8 21L32 32L56 21L32 10Z" fill="#0F172A"/>
+            <path d="M12 38C18 38 26 40 32 45C38 40 46 38 52 38V53C46 53 38 55 32 59C26 55 18 53 12 53V38Z" stroke="#1D4ED8" stroke-width="3.5" fill="#EFF6FF"/>
+            <path d="M25 46L30 51L44 36" stroke="#D97706" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="brand-name">DISCIPLINA<span class="plus">+</span></span>
+        </div>
+        <div class="vertical-label">INICIO SESIÓN</div>
+      </aside>
+
+      <main class="center-col">
+        <div class="card card-auth">
+          <button type="button" class="back-link" onclick="navigate('home')">← Volver inicio</button>
+          <div class="auth-header">
+            <div class="icon-circle">🔐</div>
+            <h2>INICIAR SESIÓN</h2>
+            <p>ACCEDE A TU PORTAL PROFESOR</p>
+          </div>
+
+          <form id="form-login" onsubmit="handleLogin(event)">
+            <div class="form-group">
+              <label for="login-email">CORREO ELECTRÓNICO</label>
+              <div class="input-with-icon">
+                <span>✉️</span>
+                <input type="email" id="login-email" placeholder="profesor@iesmariazambrano.es" required />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="login-password">CONTRASEÑA</label>
+              <div class="input-with-icon">
+                <span>🔒</span>
+                <input type="password" id="login-password" placeholder="••••••••" required />
+              </div>
+            </div>
+
+            <div id="login-error" class="form-error hidden"></div>
+
+            <button type="submit" class="btn btn-primary btn-block">ACCEDER →</button>
+          </form>
+
+          <p class="auth-footer">
+            ¿Aún no tienes cuenta?
+            <a href="#" onclick="navigate('register'); return false;">Registrarse</a>
+          </p>
+        </div>
+      </main>
+
+      <aside class="side-col right-col photos-col">
+        <div class="photo-card">
+          <div class="photo-placeholder photo-1">
+            <div class="photo-overlay">
+              <strong>IES María Zambrano</strong>
+              <span>Edificio Principal · Mairena del Aljarafe</span>
+            </div>
+          </div>
+        </div>
+        <div class="photo-card">
+          <div class="photo-placeholder photo-2">
+            <div class="photo-overlay">
+              <strong>Convivencia Escolar</strong>
+              <span>Gestión ágil de partes y tutorías</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- VISTA 3: CREAR CUENTA / REGISTRO (Boceto 4) -->
+  <section id="view-register" class="view">
+    <div class="three-col-layout">
+      <aside class="side-col left-col">
+        <div class="brand-badge" onclick="navigate('home')">
+          <svg class="brand-icon" viewBox="0 0 64 64" fill="none">
+            <path d="M32 10L8 21L32 32L56 21L32 10Z" fill="#0F172A"/>
+            <path d="M12 38C18 38 26 40 32 45C38 40 46 38 52 38V53C46 53 38 55 32 59C26 55 18 53 12 53V38Z" stroke="#1D4ED8" stroke-width="3.5" fill="#EFF6FF"/>
+            <path d="M25 46L30 51L44 36" stroke="#D97706" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span class="brand-name">DISCIPLINA<span class="plus">+</span></span>
+        </div>
+        <div class="vertical-label">REGISTRO</div>
+      </aside>
+
+      <main class="center-col">
+        <div class="card card-auth card-register">
+          <button type="button" class="back-link" onclick="navigate('home')">← Volver inicio</button>
+          <div class="auth-header">
+            <div class="icon-circle">👤+</div>
+            <h2>CREAR CUENTA</h2>
+            <p>Completa tus datos para registrarte.<br /><small>Las opciones marcadas con <strong>*</strong> son obligatorias.</small></p>
+          </div>
+
+          <form id="form-register" onsubmit="handleRegister(event)">
+            <div class="form-group">
+              <label for="reg-nombre">NOMBRE *</label>
+              <div class="input-with-icon">
+                <span>👤</span>
+                <input type="text" id="reg-nombre" placeholder="Ej. María" required />
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="reg-apellido1">PRIMER APELLIDO *</label>
+                <input type="text" id="reg-apellido1" placeholder="Ej. García" required />
+              </div>
+              <div class="form-group">
+                <label for="reg-apellido2">SEGUNDO APELLIDO</label>
+                <input type="text" id="reg-apellido2" placeholder="Ej. López" />
+              </div>
+            </div>
+
+            <div class="form-row-jefatura">
+              <div class="form-group flex-1">
+                <label for="reg-email">CORREO ELECTRÓNICO *</label>
+                <div class="input-with-icon">
+                  <span>✉️</span>
+                  <input type="email" id="reg-email" placeholder="nombre@iesmariazambrano.es" required />
+                </div>
+              </div>
+
+              <div class="jefatura-check-box">
+                <label class="checkbox-label">
+                  <input type="checkbox" id="reg-es-jefatura" onchange="toggleJefaturaKey()" />
+                  <span>JEFE ESTUDIOS</span>
+                </label>
+                <div id="jefatura-key-box" class="jefatura-popover hidden">
+                  <label for="reg-clave-jefatura">Introduce contraseña Jefe Estudios *</label>
+                  <input type="password" id="reg-clave-jefatura" placeholder="Clave: JEFATURA2026" />
+                </div>
+              </div>
+            </div>
+
+            <div class="form-row-2 align-end">
+              <div class="form-group">
+                <label for="reg-password">CONTRASEÑA *</label>
+                <div class="input-with-icon">
+                  <span>🔒</span>
+                  <input type="password" id="reg-password" placeholder="Mínimo 4 caracteres" required />
+                </div>
+              </div>
+              <div class="form-group">
+                <button type="submit" class="btn btn-primary btn-block">COMPLETAR →</button>
+              </div>
+            </div>
+
+            <div id="register-error" class="form-error hidden"></div>
+          </form>
+
+          <p class="auth-footer">
+            ¿Ya tienes cuenta?
+            <a href="#" onclick="navigate('login'); return false;">Inicia sesión</a>
+          </p>
+        </div>
+      </main>
+
+      <aside class="side-col right-col center-align">
+        <div class="ies-crest lg">
+          <span>IES</span>
+          <small>MZ</small>
+        </div>
+        <h3 class="institute-side-title">IES María<br />Zambrano</h3>
+        <div class="vertical-divider"></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- VISTA 4: BIENVENIDA POST-REGISTRO (Boceto 2) -->
+  <section id="view-welcome" class="view">
+    <header class="top-bar">
+      <div class="brand-badge" onclick="navigate('home')">
+        <svg class="brand-icon" viewBox="0 0 64 64" fill="none">
+          <path d="M32 10L8 21L32 32L56 21L32 10Z" fill="#0F172A"/>
+          <path d="M12 38C18 38 26 40 32 45C38 40 46 38 52 38V53C46 53 38 55 32 59C26 55 18 53 12 53V38Z" stroke="#1D4ED8" stroke-width="3.5" fill="#EFF6FF"/>
+          <path d="M25 46L30 51L44 36" stroke="#D97706" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="brand-name">DISCIPLINA<span class="plus">+</span></span>
+      </div>
+    </header>
+
+    <main class="center-container">
+      <div class="card card-welcome">
+        <h2 class="sub-title-underlined">
+          BIENVENIDO/A <span id="welcome-fullname">Profesor/a</span>
+        </h2>
+        <div id="welcome-role-badge" class="role-pill">Rol: Profesor/a</div>
+
+        <p class="welcome-message">
+          Esperamos que disfrute de nuestra aplicación. Si tiene alguna duda o problema,
+          no dude en contactarnos a través de nuestro correo electrónico
+          <strong>soporte@iesmariazambrano.es</strong> o a través de nuestro número
+          <strong>954 00 00 00</strong>.
+        </p>
+
+        <div class="inner-ies-box welcome-login-box">
+          <div class="ies-crest sm"><span>IES</span></div>
+          <p class="pulse-text">Pulse aquí para ir a iniciar sesión</p>
+          <div class="welcome-btn-row">
+            <span class="door-icon">🚪→</span>
+            <button type="button" class="btn btn-primary" onclick="navigate('login')">
+              INICIAR SESIÓN
+            </button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <!-- VISTA 5: PORTAL DEL PROFESOR Y JEFATURA DE ESTUDIOS (Boceto 5 + Requisito Jefatura) -->
+  <section id="view-portal" class="view">
+    <header class="portal-navbar">
+      <div class="brand-badge" onclick="switchPortalTab('registrar')">
+        <svg class="brand-icon" viewBox="0 0 64 64" fill="none">
+          <path d="M32 10L8 21L32 32L56 21L32 10Z" fill="#0F172A"/>
+          <path d="M12 38C18 38 26 40 32 45C38 40 46 38 52 38V53C46 53 38 55 32 59C26 55 18 53 12 53V38Z" stroke="#1D4ED8" stroke-width="3.5" fill="#EFF6FF"/>
+          <path d="M25 46L30 51L44 36" stroke="#D97706" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="brand-name">DISCIPLINA<span class="plus">+</span></span>
+      </div>
+
+      <div class="portal-user-controls">
+        <span id="portal-role-tag" class="role-tag">PROFESORADO</span>
+        <button type="button" class="btn btn-ghost" onclick="logout()">Cerrar sesión 🚪</button>
+      </div>
+    </header>
+
+    <main class="portal-main">
+      <!-- Cabecera Portal de + Nombre del profesor y botones superiores -->
+      <div class="portal-subheader">
+        <div>
+          <h1 class="portal-greeting">Portal de: <span id="portal-profesor-name">Prof. Carlos Ruiz</span></h1>
+          <p class="portal-subtitle">Gestión de partes disciplinarios · Curso académico 2026/2027</p>
+        </div>
+
+        <div class="portal-top-buttons">
+          <button type="button" id="tab-btn-registrar" class="btn btn-tab active" onclick="switchPortalTab('registrar')">
+            REGISTRAR PARTE
+          </button>
+          <button type="button" id="tab-btn-alumno" class="btn btn-tab" onclick="switchPortalTab('alumno')">
+            VER HIST. POR ALUM.
+          </button>
+          <button type="button" id="tab-btn-historial" class="btn btn-tab" onclick="switchPortalTab('historial')">
+            VER HISTORIAL PARTE
+          </button>
+          <button type="button" id="tab-btn-jefatura" class="btn btn-tab btn-tab-jefatura hidden" onclick="switchPortalTab('jefatura')">
+            📊 PANEL JEFATURA DE ESTUDIOS
+          </button>
+        </div>
+      </div>
+
+      <!-- PESTAÑA A: REGISTRAR PARTE (Boceto 5) -->
+      <div id="portal-tab-registrar" class="portal-tab-content active">
+        <div class="card parte-form-card">
+          <div class="parte-official-header">
+            <div class="badge-registrar">Registrar parte</div>
+
+            <div class="center-official-title">
+              <div class="ies-crest"><span>IES</span><small>MZ</small></div>
+              <div>
+                <div class="ies-name-line">IES María Zambrano · Mairena del Aljarafe</div>
+                <h2>Parte de incidencia</h2>
+              </div>
+            </div>
+
+            <div class="town-emblem">
+              <span>MAIRENA</span>
+              <small>DEL ALJARAFE</small>
+            </div>
+          </div>
+
+          <form id="form-parte" onsubmit="handleCrearParte(event)">
+            <div class="parte-grid-top">
+              <div class="form-group">
+                <label for="parte-profesor">Profesor/a *:</label>
+                <input type="text" id="parte-profesor" readonly />
+              </div>
+
+              <div class="form-group">
+                <label for="parte-curso">Grupo / Curso *:</label>
+                <select id="parte-curso" onchange="filtrarAlumnosPorCurso()" required></select>
+              </div>
+
+              <div class="form-group">
+                <label for="parte-hora">Hora *:</label>
+                <input type="time" id="parte-hora" required />
+              </div>
+
+              <div class="form-group">
+                <label for="parte-fecha">Fecha *:</label>
+                <input type="date" id="parte-fecha" required />
+              </div>
+
+              <div class="form-group">
+                <label for="parte-trimestre">Trimestre *:</label>
+                <select id="parte-trimestre" required>
+                  <option value="1">1º Trimestre</option>
+                  <option value="2">2º Trimestre</option>
+                  <option value="3">3º Trimestre</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="parte-alumno">Alumno/a *:</label>
+              <select id="parte-alumno" required></select>
+            </div>
+
+            <div class="parte-middle-grid">
+              <!-- Tabla de conductas Leve / Grave -->
+              <div class="conductas-section">
+                <label class="section-label">Conductas * (selecciona al menos una):</label>
+                <table class="conductas-table">
+                  <thead>
+                    <tr>
+                      <th>Conducta observada</th>
+                      <th>Leve</th>
+                      <th>Grave</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Interrupción reiterada del desarrollo de la clase</td>
+                      <td><input type="checkbox" name="conducta" value="Interrupción reiterada en clase" data-gravedad="Leve" /></td>
+                      <td>—</td>
+                    </tr>
+                    <tr>
+                      <td>Falta de material o incumplimiento de tareas</td>
+                      <td><input type="checkbox" name="conducta" value="Falta de material / tareas" data-gravedad="Leve" /></td>
+                      <td>—</td>
+                    </tr>
+                    <tr>
+                      <td>Uso no autorizado de teléfono móvil o dispositivos</td>
+                      <td><input type="checkbox" name="conducta" value="Uso indebido de móvil" data-gravedad="Leve" /></td>
+                      <td><input type="checkbox" name="conducta" value="Grabación/difusión con móvil" data-gravedad="Grave" /></td>
+                    </tr>
+                    <tr>
+                      <td>Desconsideración o falta de respeto al profesorado/compañeros</td>
+                      <td>—</td>
+                      <td><input type="checkbox" name="conducta" value="Falta grave de respeto" data-gravedad="Grave" /></td>
+                    </tr>
+                    <tr>
+                      <td>Deterioro intencionado de instalaciones o material del centro</td>
+                      <td>—</td>
+                      <td><input type="checkbox" name="conducta" value="Daños materiales en el centro" data-gravedad="Grave" /></td>
+                    </tr>
+                  </tbody>
+                </table>
+
+                <!-- Bloque Expulsión de clase con despliegue lateral -->
+                <div class="expulsion-wrapper">
+                  <label class="expulsion-toggle">
+                    <input type="checkbox" id="parte-expulsion" onchange="toggleExpulsionBox()" />
+                    <span>EXPULSIÓN DE CLASE</span>
+                  </label>
+
+                  <div id="expulsion-dates-box" class="expulsion-box hidden">
+                    <div class="form-group">
+                      <label for="parte-fecha-expulsion">Fecha expulsión *</label>
+                      <input type="date" id="parte-fecha-expulsion" />
+                    </div>
+                    <div class="form-group">
+                      <label for="parte-fecha-readmision">Fecha readmisión *</label>
+                      <input type="date" id="parte-fecha-readmision" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Aclaraciones -->
+              <div class="aclaraciones-section">
+                <label for="parte-aclaraciones">Aclaraciones:</label>
+                <textarea id="parte-aclaraciones" rows="9" placeholder="Describe brevemente lo sucedido en el aula..."></textarea>
+                <p class="required-note">Todos los atributos marcados con <strong>*</strong> son obligatorios</p>
+              </div>
+            </div>
+
+            <div class="parte-bottom-bar">
+              <div class="familia-notice">
+                <label class="checkbox-label">
+                  <input type="checkbox" id="parte-notificado" onchange="toggleFechaFamilia()" />
+                  <span>Comunicado a la familia el día</span>
+                </label>
+                <input type="date" id="parte-fecha-familia" disabled />
+                <span>por teléfono</span>
+              </div>
+
+              <button type="submit" class="btn btn-primary btn-lg">Enviar parte</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- PESTAÑA B: VER HISTORIAL POR ALUMNO -->
+      <div id="portal-tab-alumno" class="portal-tab-content">
+        <div class="card">
+          <div class="section-header-row">
+            <h2>Historial disciplinario por alumno/a</h2>
+            <div class="filter-inline">
+              <select id="select-hist-alumno" onchange="renderHistorialAlumno()"></select>
+            </div>
+          </div>
+          <div id="alumno-summary-banner" class="info-banner"></div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Fecha y Hora</th>
+                  <th>Gravedad</th>
+                  <th>Motivo / Conducta</th>
+                  <th>Profesor/a</th>
+                  <th>Expulsión</th>
+                  <th>Familia</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-hist-alumno"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- PESTAÑA C: VER HISTORIAL DE PARTES DEL PROFESOR -->
+      <div id="portal-tab-historial" class="portal-tab-content">
+        <div class="card">
+          <div class="section-header-row">
+            <h2>Mis partes registrados</h2>
+            <span id="count-mis-partes" class="badge-count">0 partes</span>
+          </div>
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Fecha</th>
+                  <th>Alumno/a</th>
+                  <th>Curso / Grupo</th>
+                  <th>Gravedad</th>
+                  <th>Motivo</th>
+                  <th>Familia</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-mis-partes"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- PESTAÑA D: PANEL EXCLUSIVO DE JEFATURA DE ESTUDIOS -->
+      <div id="portal-tab-jefatura" class="portal-tab-content">
+        <!-- Tarjetas KPI -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <span class="kpi-label">Total Partes Centro</span>
+            <strong id="kpi-total-partes" class="kpi-value">0</strong>
+          </div>
+          <div class="kpi-card kpi-amber">
+            <span class="kpi-label">Partes Leves</span>
+            <strong id="kpi-partes-leves" class="kpi-value">0</strong>
+          </div>
+          <div class="kpi-card kpi-red">
+            <span class="kpi-label">Partes Graves</span>
+            <strong id="kpi-partes-graves" class="kpi-value">0</strong>
+          </div>
+          <div class="kpi-card kpi-blue">
+            <span class="kpi-label">Expulsiones Registradas</span>
+            <strong id="kpi-expulsiones" class="kpi-value">0</strong>
+          </div>
+        </div>
+
+        <!-- Resumen por Curso y Grupo -->
+        <div class="jefatura-two-col">
+          <div class="card">
+            <h3>Cantidad de partes por Curso y Grupo</h3>
+            <p class="card-desc">Desglose acumulado por unidad escolar (leves, graves y total).</p>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Curso</th>
+                    <th>Grupo</th>
+                    <th>Tutor/a</th>
+                    <th>Leves</th>
+                    <th>Graves</th>
+                    <th>Total Partes</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-jefatura-cursos"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Totales agrupados por Grupo</h3>
+            <p class="card-desc">Comparativa rápida entre letras de grupo (A, B, C...).</p>
+            <div id="grupos-bars-container" class="bars-container"></div>
+          </div>
+        </div>
+
+        <!-- Historial Global de Profesores y Alumnos con filtros -->
+        <div class="card mt-20">
+          <div class="section-header-row">
+            <div>
+              <h3>Historial global de partes (Profesores y Alumnos)</h3>
+              <p class="card-desc">Consulta completa de todas las incidencias registradas en el centro.</p>
+            </div>
+          </div>
+
+          <div class="filters-bar">
+            <select id="filtro-jef-profesor" onchange="renderJefaturaHistorial()">
+              <option value="">Todos los profesores</option>
+            </select>
+            <select id="filtro-jef-alumno" onchange="renderJefaturaHistorial()">
+              <option value="">Todos los alumnos</option>
+            </select>
+            <select id="filtro-jef-curso" onchange="renderJefaturaHistorial()">
+              <option value="">Todos los cursos</option>
+            </select>
+            <select id="filtro-jef-grupo" onchange="renderJefaturaHistorial()">
+              <option value="">Todos los grupos</option>
+            </select>
+            <select id="filtro-jef-gravedad" onchange="renderJefaturaHistorial()">
+              <option value="">Todas las gravedades</option>
+              <option value="Leve">Leve</option>
+              <option value="Grave">Grave</option>
+            </select>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Fecha / Hora</th>
+                  <th>Profesor/a</th>
+                  <th>Alumno/a</th>
+                  <th>Curso y Grupo</th>
+                  <th>Gravedad</th>
+                  <th>Motivo</th>
+                  <th>Expulsión</th>
+                  <th>Tutor Legal / Contacto</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-jefatura-global"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <!-- Toast de notificación -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
