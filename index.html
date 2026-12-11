@@ -3,25 +3,25 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DISCIPLINA+ | Gestión de Partes - IES María Zambrano</title>
+  <title>DISCIPLINA+ | Gestión de Partes - IES María Inmaculada</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
-  <script src="script.js"></script>
 </head>
 <body>
   <!-- Barra superior de demostración para GitHub Pages -->
   <div class="demo-banner">
-    <span><strong>DISCIPLINA+</strong> · Demo interactiva IES María Zambrano (Mairena del Aljarafe)</span>
+    <span><strong>DISCIPLINA+</strong> · Demo interactiva IES María Inmaculada (Mairena del Alcor)</span>
     <div class="demo-actions">
       <button type="button" class="btn-demo" onclick="demoLogin('profesor')">Entrar como Profesor/a</button>
       <button type="button" class="btn-demo btn-demo-gold" onclick="demoLogin('jefatura')">Entrar como Jefatura</button>
+      <button type="button" class="btn-demo btn-demo-red" onclick="demoLogin('director')">Entrar como Director/a</button>
       <button type="button" class="btn-demo btn-demo-ghost" onclick="resetDemoData()">Reiniciar datos</button>
     </div>
   </div>
 
-  <!-- VISTA 1: INICIO (Boceto 1) -->
+  <!-- VISTA 1: INICIO -->
   <section id="view-home" class="view active">
     <header class="top-bar">
       <div class="brand-badge" onclick="navigate('home')">
@@ -49,7 +49,7 @@
           <div class="ies-header-row">
             <div class="ies-crest">
               <span>IES</span>
-              <small>MZ</small>
+              <small>MI</small>
             </div>
             <div class="ies-info">
               <strong>IES María Inmaculada</strong>
@@ -70,7 +70,7 @@
     </main>
   </section>
 
-  <!-- VISTA 2: INICIAR SESIÓN (Boceto 3) -->
+  <!-- VISTA 2: INICIAR SESIÓN -->
   <section id="view-login" class="view">
     <div class="three-col-layout">
       <aside class="side-col left-col">
@@ -91,7 +91,7 @@
           <div class="auth-header">
             <div class="icon-circle">🔐</div>
             <h2>INICIAR SESIÓN</h2>
-            <p>ACCEDE A TU PORTAL PROFESOR</p>
+            <p>ACCEDE A TU PORTAL DOCENTE</p>
           </div>
 
           <form id="form-login" onsubmit="handleLogin(event)">
@@ -99,7 +99,7 @@
               <label for="login-email">CORREO ELECTRÓNICO</label>
               <div class="input-with-icon">
                 <span>✉️</span>
-                <input type="email" id="login-email" placeholder="profesor@iesmariazambrano.es" required />
+                <input type="email" id="login-email" placeholder="profesor@iesmariainmaculada.es" required />
               </div>
             </div>
 
@@ -136,7 +136,7 @@
           <div class="photo-placeholder photo-2">
             <div class="photo-overlay">
               <strong>Convivencia Escolar</strong>
-              <span>Gestión ágil de partes y tutorías</span>
+              <span>Gestión ágil de partes, jefatura y dirección</span>
             </div>
           </div>
         </div>
@@ -144,7 +144,7 @@
     </div>
   </section>
 
-  <!-- VISTA 3: CREAR CUENTA / REGISTRO (Boceto 4) -->
+  <!-- VISTA 3: CREAR CUENTA / REGISTRO -->
   <section id="view-register" class="view">
     <div class="three-col-layout">
       <aside class="side-col left-col">
@@ -188,24 +188,27 @@
               </div>
             </div>
 
-            <div class="form-row-jefatura">
-              <div class="form-group flex-1">
-                <label for="reg-email">CORREO ELECTRÓNICO *</label>
-                <div class="input-with-icon">
-                  <span>✉️</span>
-                  <input type="email" id="reg-email" placeholder="nombre@iesmariainmaculada.es" required />
-                </div>
+            <div class="form-group">
+              <label for="reg-email">CORREO ELECTRÓNICO *</label>
+              <div class="input-with-icon">
+                <span>✉️</span>
+                <input type="email" id="reg-email" placeholder="nombre@iesmariainmaculada.es" required />
+              </div>
+            </div>
+
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="reg-rol">ROL EN EL CENTRO *</label>
+                <select id="reg-rol" onchange="toggleCargoKey()">
+                  <option value="PROFESOR">Profesor/a</option>
+                  <option value="JEFE_ESTUDIOS">Jefe/a de Estudios</option>
+                  <option value="DIRECTOR">Director/a</option>
+                </select>
               </div>
 
-              <div class="jefatura-check-box">
-                <label class="checkbox-label">
-                  <input type="checkbox" id="reg-es-jefatura" onchange="toggleJefaturaKey()" />
-                  <span>JEFE ESTUDIOS</span>
-                </label>
-                <div id="jefatura-key-box" class="jefatura-popover hidden">
-                  <label for="reg-clave-jefatura">Introduce contraseña Jefe Estudios *</label>
-                  <input type="password" id="reg-clave-jefatura" placeholder="Clave: JEFATURA2026" />
-                </div>
+              <div id="cargo-key-box" class="form-group hidden">
+                <label id="cargo-key-label" for="reg-clave-cargo">Contraseña del cargo *</label>
+                <input type="password" id="reg-clave-cargo" placeholder="Clave de autorización" />
               </div>
             </div>
 
@@ -235,7 +238,7 @@
       <aside class="side-col right-col center-align">
         <div class="ies-crest lg">
           <span>IES</span>
-          <small>MZ</small>
+          <small>MI</small>
         </div>
         <h3 class="institute-side-title">IES María<br />Inmaculada</h3>
         <div class="vertical-divider"></div>
@@ -243,7 +246,7 @@
     </div>
   </section>
 
-  <!-- VISTA 4: BIENVENIDA POST-REGISTRO (Boceto 2) -->
+  <!-- VISTA 4: BIENVENIDA POST-REGISTRO -->
   <section id="view-welcome" class="view">
     <header class="top-bar">
       <div class="brand-badge" onclick="navigate('home')">
@@ -267,7 +270,7 @@
           Esperamos que disfrute de nuestra aplicación. Si tiene alguna duda o problema,
           no dude en contactarnos a través de nuestro correo electrónico
           <strong>soporte@iesmariainmaculada.es</strong> o a través de nuestro número
-          <strong>954 00 00 00</strong>.
+          <strong>955 00 00 00</strong>.
         </p>
 
         <div class="inner-ies-box welcome-login-box">
@@ -284,7 +287,7 @@
     </main>
   </section>
 
-  <!-- VISTA 5: PORTAL DEL PROFESOR Y JEFATURA DE ESTUDIOS (Boceto 5 + Requisito Jefatura) -->
+  <!-- VISTA 5: PORTAL DEL PROFESOR, JEFATURA Y DIRECCIÓN -->
   <section id="view-portal" class="view">
     <header class="portal-navbar">
       <div class="brand-badge" onclick="switchPortalTab('registrar')">
@@ -303,11 +306,11 @@
     </header>
 
     <main class="portal-main">
-      <!-- Cabecera Portal de + Nombre del profesor y botones superiores -->
+      <!-- Cabecera Portal de + Nombre y botones de navegación -->
       <div class="portal-subheader">
         <div>
           <h1 class="portal-greeting">Portal de: <span id="portal-profesor-name">Prof. Carlos Ruiz</span></h1>
-          <p class="portal-subtitle">Gestión de partes disciplinarios · Curso académico 2026/2027</p>
+          <p class="portal-subtitle">IES María Inmaculada · Mairena del Aljarafe · Curso 2026/2027</p>
         </div>
 
         <div class="portal-top-buttons">
@@ -321,21 +324,24 @@
             VER HISTORIAL PARTE
           </button>
           <button type="button" id="tab-btn-jefatura" class="btn btn-tab btn-tab-jefatura hidden" onclick="switchPortalTab('jefatura')">
-            📊 PANEL JEFATURA DE ESTUDIOS
+            📊 JEFATURA DE ESTUDIOS
+          </button>
+          <button type="button" id="tab-btn-director" class="btn btn-tab btn-tab-director hidden" onclick="switchPortalTab('director')">
+            ⚖️ DIRECCIÓN (EXPULSIONES)
           </button>
         </div>
       </div>
 
-      <!-- PESTAÑA A: REGISTRAR PARTE (Boceto 5) -->
+      <!-- PESTAÑA A: REGISTRAR PARTE (Sin botón de expulsión y con desplegable acumulativo de motivos) -->
       <div id="portal-tab-registrar" class="portal-tab-content active">
         <div class="card parte-form-card">
           <div class="parte-official-header">
             <div class="badge-registrar">Registrar parte</div>
 
             <div class="center-official-title">
-              <div class="ies-crest"><span>IES</span><small>MZ</small></div>
+              <div class="ies-crest"><span>IES</span><small>MI</small></div>
               <div>
-                <div class="ies-name-line">IES María Inmaculada · Mairena del Alcor</div>
+                <div class="ies-name-line">IES María Inmaculada · Mairena del Aljarafe</div>
                 <h2>Parte de incidencia</h2>
               </div>
             </div>
@@ -384,63 +390,49 @@
             </div>
 
             <div class="parte-middle-grid">
-              <!-- Tabla de conductas Leve / Grave -->
+              <!-- Desplegable de motivos + lista dinámica de motivos añadidos -->
               <div class="conductas-section">
-                <label class="section-label">Conductas * (selecciona al menos una):</label>
-                <table class="conductas-table">
-                  <thead>
-                    <tr>
-                      <th>Conducta observada</th>
-                      <th>Leve</th>
-                      <th>Grave</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <tr>
-                      <td>Interrupción reiterada del desarrollo de la clase</td>
-                      <td><input type="checkbox" name="conducta" value="Interrupción reiterada en clase" data-gravedad="Leve" /></td>
-                      <td>—</td>
-                    </tr>
-                    <tr>
-                      <td>Falta de material o incumplimiento de tareas</td>
-                      <td><input type="checkbox" name="conducta" value="Falta de material / tareas" data-gravedad="Leve" /></td>
-                      <td>—</td>
-                    </tr>
-                    <tr>
-                      <td>Uso no autorizado de teléfono móvil o dispositivos</td>
-                      <td><input type="checkbox" name="conducta" value="Uso indebido de móvil" data-gravedad="Leve" /></td>
-                      <td><input type="checkbox" name="conducta" value="Grabación/difusión con móvil" data-gravedad="Grave" /></td>
-                    </tr>
-                    <tr>
-                      <td>Desconsideración o falta de respeto al profesorado/compañeros</td>
-                      <td>—</td>
-                      <td><input type="checkbox" name="conducta" value="Falta grave de respeto" data-gravedad="Grave" /></td>
-                    </tr>
-                    <tr>
-                      <td>Deterioro intencionado de instalaciones o material del centro</td>
-                      <td>—</td>
-                      <td><input type="checkbox" name="conducta" value="Daños materiales en el centro" data-gravedad="Grave" /></td>
-                    </tr>
-                  </tbody>
-                </table>
+                <label for="select-motivo" class="section-label">Motivos del parte * (elige uno o varios del desplegable):</label>
+                <select id="select-motivo" onchange="agregarMotivoSeleccionado()">
+                  <option value="">-- Selecciona un motivo para añadirlo a la lista --</option>
+                  <optgroup label="Conductas Leves">
+                    <option value="Interrupción reiterada del desarrollo de la clase" data-gravedad="Leve">
+                      [Leve] Interrupción reiterada del desarrollo de la clase
+                    </option>
+                    <option value="Falta de material o incumplimiento de tareas" data-gravedad="Leve">
+                      [Leve] Falta de material o incumplimiento de tareas
+                    </option>
+                    <option value="Retraso injustificado al inicio de la sesión" data-gravedad="Leve">
+                      [Leve] Retraso injustificado al inicio de la sesión
+                    </option>
+                    <option value="Uso no autorizado de teléfono móvil en el aula" data-gravedad="Leve">
+                      [Leve] Uso no autorizado de teléfono móvil en el aula
+                    </option>
+                  </optgroup>
+                  <optgroup label="Conductas Graves">
+                    <option value="Desconsideración o falta grave de respeto" data-gravedad="Grave">
+                      [Grave] Desconsideración o falta grave de respeto
+                    </option>
+                    <option value="Deterioro intencionado de instalaciones o material" data-gravedad="Grave">
+                      [Grave] Deterioro intencionado de instalaciones o material
+                    </option>
+                    <option value="Grabación o difusión de imágenes sin consentimiento" data-gravedad="Grave">
+                      [Grave] Grabación o difusión de imágenes sin consentimiento
+                    </option>
+                    <option value="Agresión física o verbal hacia compañeros/as" data-gravedad="Grave">
+                      [Grave] Agresión física o verbal hacia compañeros/as
+                    </option>
+                  </optgroup>
+                </select>
 
-                <!-- Bloque Expulsión de clase con despliegue lateral -->
-                <div class="expulsion-wrapper">
-                  <label class="expulsion-toggle">
-                    <input type="checkbox" id="parte-expulsion" onchange="toggleExpulsionBox()" />
-                    <span>EXPULSIÓN DE CLASE</span>
-                  </label>
-
-                  <div id="expulsion-dates-box" class="expulsion-box hidden">
-                    <div class="form-group">
-                      <label for="parte-fecha-expulsion">Fecha expulsión *</label>
-                      <input type="date" id="parte-fecha-expulsion" />
-                    </div>
-                    <div class="form-group">
-                      <label for="parte-fecha-readmision">Fecha readmisión *</label>
-                      <input type="date" id="parte-fecha-readmision" />
-                    </div>
+                <div class="motivos-lista-box">
+                  <div class="motivos-lista-header">
+                    <span>Motivos añadidos al parte:</span>
+                    <span id="motivos-count" class="badge-count">0 motivos</span>
                   </div>
+                  <ul id="lista-motivos-seleccionados" class="motivos-list">
+                    <li class="empty-motivos">Aún no has seleccionado ningún motivo.</li>
+                  </ul>
                 </div>
               </div>
 
@@ -459,6 +451,8 @@
                   <span>Comunicado a la familia el día</span>
                 </label>
                 <input type="date" id="parte-fecha-familia" disabled />
+                <span>a las</span>
+                <input type="time" id="parte-hora-familia" disabled />
                 <span>por teléfono</span>
               </div>
 
@@ -484,9 +478,9 @@
                 <tr>
                   <th>Fecha y Hora</th>
                   <th>Gravedad</th>
-                  <th>Motivo / Conducta</th>
+                  <th>Motivos</th>
                   <th>Profesor/a</th>
-                  <th>Expulsión</th>
+                  <th>Resolución Dirección</th>
                   <th>Familia</th>
                 </tr>
               </thead>
@@ -508,11 +502,11 @@
               <thead>
                 <tr>
                   <th>ID</th>
-                  <th>Fecha</th>
+                  <th>Fecha y Hora</th>
                   <th>Alumno/a</th>
                   <th>Curso / Grupo</th>
                   <th>Gravedad</th>
-                  <th>Motivo</th>
+                  <th>Motivos</th>
                   <th>Familia</th>
                 </tr>
               </thead>
@@ -524,7 +518,6 @@
 
       <!-- PESTAÑA D: PANEL EXCLUSIVO DE JEFATURA DE ESTUDIOS -->
       <div id="portal-tab-jefatura" class="portal-tab-content">
-        <!-- Tarjetas KPI -->
         <div class="kpi-grid">
           <div class="kpi-card">
             <span class="kpi-label">Total Partes Centro</span>
@@ -539,12 +532,11 @@
             <strong id="kpi-partes-graves" class="kpi-value">0</strong>
           </div>
           <div class="kpi-card kpi-blue">
-            <span class="kpi-label">Expulsiones Registradas</span>
+            <span class="kpi-label">Expulsiones Decretadas</span>
             <strong id="kpi-expulsiones" class="kpi-value">0</strong>
           </div>
         </div>
 
-        <!-- Resumen por Curso y Grupo -->
         <div class="jefatura-two-col">
           <div class="card">
             <h3>Cantidad de partes por Curso y Grupo</h3>
@@ -568,12 +560,11 @@
 
           <div class="card">
             <h3>Totales agrupados por Grupo</h3>
-            <p class="card-desc">Comparativa rápida entre letras de grupo (A, B, C...).</p>
+            <p class="card-desc">Comparativa rápida entre letras de grupo (A, B...).</p>
             <div id="grupos-bars-container" class="bars-container"></div>
           </div>
         </div>
 
-        <!-- Historial Global de Profesores y Alumnos con filtros -->
         <div class="card mt-20">
           <div class="section-header-row">
             <div>
@@ -611,8 +602,8 @@
                   <th>Alumno/a</th>
                   <th>Curso y Grupo</th>
                   <th>Gravedad</th>
-                  <th>Motivo</th>
-                  <th>Expulsión</th>
+                  <th>Motivos</th>
+                  <th>Resolución Dirección</th>
                   <th>Tutor Legal / Contacto</th>
                 </tr>
               </thead>
@@ -621,8 +612,87 @@
           </div>
         </div>
       </div>
+
+      <!-- PESTAÑA E: PANEL EXCLUSIVO DE DIRECCIÓN (VER TODOS LOS PARTES Y DECRETAR EXPULSIÓN) -->
+      <div id="portal-tab-director" class="portal-tab-content">
+        <div class="card">
+          <div class="section-header-row">
+            <div>
+              <h2>Dirección del Centro · Resolución Disciplinaria y Expulsiones</h2>
+              <p class="card-desc">
+                Visualiza todos los partes del IES María Inmaculada y decreta si procede o no la expulsión del alumno/a.
+              </p>
+            </div>
+            <div class="filter-inline">
+              <select id="filtro-dir-estado" onchange="renderDirectorPanel()">
+                <option value="">Todos los partes</option>
+                <option value="PENDIENTE">Pendientes de resolución</option>
+                <option value="EXPULSADO">Con expulsión decretada</option>
+                <option value="NO_EXPULSADO">Sin expulsión</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Parte</th>
+                  <th>Alumno/a y Curso</th>
+                  <th>Profesor/a</th>
+                  <th>Gravedad y Motivos</th>
+                  <th>Estado Resolución</th>
+                  <th>Decretar Expulsión</th>
+                </tr>
+              </thead>
+              <tbody id="tbody-director-partes"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
     </main>
   </section>
+
+  <!-- Modal de Dirección para decretar expulsión -->
+  <div id="modal-expulsion" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3>⚖️ Decreto de Dirección · Expulsión de Alumno/a</h3>
+      <p id="modal-expulsion-info" class="card-desc"></p>
+
+      <form id="form-decreto-director" onsubmit="guardarDecretoDirector(event)">
+        <input type="hidden" id="decreto-id-parte" />
+
+        <div class="form-group">
+          <label for="decreto-decision">Resolución de Dirección *</label>
+          <select id="decreto-decision" onchange="toggleFechasDecreto()" required>
+            <option value="EXPULSADO">Decretar EXPULSIÓN del centro</option>
+            <option value="NO_EXPULSADO">NO expulsar (sanción alternativa / archivo)</option>
+          </select>
+        </div>
+
+        <div id="decreto-fechas-group" class="form-row-2">
+          <div class="form-group">
+            <label for="decreto-fecha-exp">Fecha inicio expulsión *</label>
+            <input type="date" id="decreto-fecha-exp" />
+          </div>
+          <div class="form-group">
+            <label for="decreto-fecha-readm">Fecha readmisión *</label>
+            <input type="date" id="decreto-fecha-readm" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="decreto-observaciones">Observaciones de Dirección</label>
+          <input type="text" id="decreto-observaciones" placeholder="Ej. Notificado a familia y Jefatura de Estudios" />
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn btn-ghost" onclick="cerrarModalExpulsion()">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Guardar resolución</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- Toast de notificación -->
   <div id="toast" class="toast hidden"></div>
